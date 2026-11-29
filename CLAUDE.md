@@ -21,6 +21,11 @@ código de dos dígitos por persona (en `src/config.js`); tres monedas (USD, ARS
 CLP) con cuentas por moneda o convertidas con un tipo de cambio que cargan
 ellos; móvil primero; Martín solo entra en los gastos que lo incluyen.
 
+Desde el 29-nov-2026 la división está apagada a pedido: la pestaña Totales solo
+muestra cuánto pagó cada uno por moneda. El cálculo sigue en `src/calculo.js` y
+`pintarSaldos` (en `src/app.js`) para reactivarlo después. El interruptor de
+Martín se sigue cargando para tener el dato cuando vuelva la división.
+
 ## Qué tiene que hacer (primera idea, a confirmar)
 
 - Crear un viaje y sumar a los amigos que participan.

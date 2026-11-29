@@ -7,12 +7,12 @@ window.CONFIG = {
 
   // Código de dos dígitos de cada uno. Cambiarlos acá si hace falta.
   personas: [
-    { id: "julian", nombre: "Julián", codigo: "47" },
-    { id: "matias-o", nombre: "Matías Otavi", codigo: "82" },
-    { id: "martin", nombre: "Martín", codigo: "19" },
-    { id: "andres", nombre: "Andrés", codigo: "63" },
-    { id: "javier", nombre: "Javier", codigo: "35" },
-    { id: "matias-p", nombre: "Matías Palermo", codigo: "70" },
+    { id: "julian", nombre: "Julián Vera", codigo: "47" },
+    { id: "matias-o", nombre: "Matías Ottavi", codigo: "82" },
+    { id: "martin", nombre: "Martín Ottavi", codigo: "19" },
+    { id: "andres", nombre: "Andrés Villaverde", codigo: "63" },
+    { id: "javier", nombre: "Javier Ricco", codigo: "35" },
+    { id: "matias-p", nombre: "Matías Palermo", codigo: "22" },
   ],
 
   // El que se fue antes: solo entra en los gastos que lo incluyen a mano.

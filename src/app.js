@@ -1,8 +1,9 @@
 (function () {
   const { personas, opcional, supabaseUrl, supabaseKey } = window.CONFIG;
-  const { MONEDAS, DECIMALES, parsearMonto, participantes, saldos, pagos } = window.Calculo;
+  const { MONEDAS, DECIMALES, parsearMonto, saldos, pagos } = window.Calculo;
   const $ = (id) => document.getElementById(id);
   const nombre = (id) => (personas.find((p) => p.id === id) || { nombre: id }).nombre;
+  const pila = (id) => nombre(id).split(" ")[0];
   const corto = (id) => {
     const n = nombre(id).split(" ");
     return n.length > 1 ? `${n[0]} ${n[1][0]}.` : n[0];
@@ -178,7 +179,7 @@
     $("vista-gastos").hidden = tab !== "gastos";
     $("vista-saldos").hidden = tab !== "saldos";
     if (tab === "gastos") pintarGastos();
-    else pintarSaldos();
+    else pintarTotales();
   }
 
   function fechaLarga(iso) {
@@ -206,13 +207,12 @@
         dia = g.fecha;
         html += `<div class="dia">${esc(fechaLarga(dia))}</div>`;
       }
-      const n = participantes(g, personas, opcional).length;
       html += `<button class="tarjeta gasto" data-id="${esc(g.id)}">
         <span class="crece">
           <span class="desc">${esc(g.descripcion)}</span><br>
-          <span class="meta">Pagó ${esc(corto(g.pagador))} · entre ${n}</span>
+          <span class="meta">Pagó ${esc(corto(g.pagador))}</span>
           ${g.comentario ? `<br><span class="meta">${esc(g.comentario)}</span>` : ""}
-          ${g.incluye_opcional ? `<br><span class="chip">Con ${esc(nombre(opcional))}</span>` : ""}
+          ${g.incluye_opcional ? `<br><span class="chip">Con ${esc(pila(opcional))}</span>` : ""}
         </span>
         <span class="monto">${plata(g.monto, g.moneda)}</span>
       </button>`;
@@ -223,6 +223,35 @@
     const b = e.target.closest("[data-id]");
     if (b) abrirForm(gastos.find((g) => g.id === b.dataset.id));
   });
+
+  // Por ahora solo cuánto puso cada uno. La división (pintarSaldos, más abajo)
+  // queda escrita pero apagada hasta que se pida.
+  function pintarTotales() {
+    const v = $("vista-saldos");
+    if (!gastos.length) {
+      v.innerHTML = `<p class="vacio-msg">Cuando haya gastos, acá aparece cuánto gastó cada uno.</p>`;
+      return;
+    }
+    let html = "";
+    for (const m of MONEDAS.filter((x) => gastos.some((g) => g.moneda === x))) {
+      const deMoneda = gastos.filter((g) => g.moneda === m);
+      const por = {};
+      deMoneda.forEach((g) => (por[g.pagador] = (por[g.pagador] || 0) + Number(g.monto)));
+      const total = deMoneda.reduce((a, g) => a + Number(g.monto), 0);
+      html += `<div class="tarjeta">
+        <h3>Gastos en ${m}</h3>
+        <ul class="lista">${personas
+          .map(
+            (p) => `<li class="${p.id === yo ? "yo" : ""}"><span>${esc(p.nombre)}</span>
+              <span class="num ${por[p.id] ? "" : "suave"}">${plata(por[p.id] || 0, m)}</span></li>`
+          )
+          .join("")}
+          <li><span><b>Total</b></span><span class="num"><b>${plata(total, m)}</b></span></li>
+        </ul>
+      </div>`;
+    }
+    v.innerHTML = html;
+  }
 
   function pintarSaldos() {
     const v = $("vista-saldos");
@@ -315,20 +344,13 @@
 
   // ---------- Formulario ----------
   $("f-pagador").innerHTML = personas.map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("");
-  $("f-opcional-texto").textContent = `En esta parte del viaje incluimos a ${nombre(opcional)}`;
+  $("f-opcional-texto").textContent = `En esta parte del viaje incluimos a ${pila(opcional)}`;
   const monedaElegida = () => document.querySelector('input[name="moneda"]:checked')?.value;
 
   function refrescarForm() {
     const n = parsearMonto($("f-monto").value);
     const m = monedaElegida();
-    const inc = $("f-opcional").checked;
-    const cant = personas.length - (inc ? 0 : 1);
-    $("f-monto-vista").textContent =
-      n > 0 && m ? `Se guarda como ${plata(n, m)} · ${plata(n / cant, m)} cada uno` : "";
-    let texto = `Se reparte entre ${cant}${inc ? "" : ` (sin ${nombre(opcional)})`}.`;
-    if (!inc && $("f-pagador").value === opcional)
-      texto += ` Ojo: pagó ${nombre(opcional)} pero no entra en el reparto.`;
-    $("f-reparto").textContent = texto;
+    $("f-monto-vista").textContent = n > 0 && m ? `Se guarda como ${plata(n, m)}` : "";
   }
   ["f-monto", "f-opcional", "f-pagador", "f-moneda"].forEach((id) => {
     $(id).addEventListener("input", refrescarForm);
