@@ -6,8 +6,15 @@ infra ni sus credenciales, y no hereda las reglas del monorepo.
 
 ## Estado
 
-App construida y probada en local (29-nov-2026). Falta publicarla: está
-pendiente decidir en qué cuenta va el Supabase y el hosting. Ver `README.md`.
+Publicada el 29-nov-2026 en https://palermuk.github.io/appgastos/ (GitHub
+Pages, repo público `Palermuk/appgastos`, rama `gh-pages` = carpeta `src/`).
+Datos en el proyecto Supabase `gastos-viaje` (ref `ievkuapllwsfciuyzmrb`), en
+una organización gratuita aparte de solvr.
+
+Para republicar tras un cambio: commit y `git subtree push --prefix src origin gh-pages`.
+
+Al terminar el viaje: borrar el proyecto y la organización `gastos-viaje` de
+Supabase y el repo `Palermuk/appgastos`.
 
 Decidido: HTML y JS a secas sin build; datos en Supabase por REST; login con
 código de dos dígitos por persona (en `src/config.js`); tres monedas (USD, ARS,
