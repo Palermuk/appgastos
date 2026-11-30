@@ -9,7 +9,7 @@
 <meta property="og:title" content="Gastos del viaje">
 <meta property="og:description" content="Entrá con tu código y cargá lo que gastaste.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="estilos.css?v=4">
+<link rel="stylesheet" href="estilos.css?v=6">
 </head>
 <body>
 
@@ -78,11 +78,10 @@
       </label>
     </div>
 
-    <label class="interruptor">
-      <input id="f-opcional" type="checkbox" role="switch">
-      <span class="pista"></span>
-      <span id="f-opcional-texto"></span>
-    </label>
+    <fieldset class="quienes">
+      <legend>Se comparte entre</legend>
+      <div id="f-quienes"></div>
+    </fieldset>
     <p class="suave chico" id="f-reparto"></p>
 
     <label>Comentarios <span class="suave">(opcional)</span>
@@ -100,8 +99,8 @@
   </form>
 </dialog>
 
-<script src="config.js?v=4"></script>
-<script src="calculo.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=6"></script>
+<script src="calculo.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
