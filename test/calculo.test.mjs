@@ -81,3 +81,11 @@ test("sin gastos no hay pagos", () => {
   assert.deepEqual(saldos([], P, "martin"), {});
   assert.deepEqual(pagos({ a: 0, b: 0 }, "USD"), []);
 });
+
+test("la lista de participantes del gasto manda sobre el interruptor", () => {
+  const s = saldos([{ ...g("julian", 90), participantes: ["julian", "martin", "andres"] }], P, "martin").USD;
+  assert.equal(s.julian, 60);
+  assert.equal(s.martin, -30);
+  assert.equal(s.andres, -30);
+  assert.equal(s.javier, 0);
+});

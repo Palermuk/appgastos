@@ -25,7 +25,13 @@
     return Number.isFinite(n) ? n : NaN;
   }
 
+  // Entre quiénes se comparte: la lista guardada en el gasto. Los gastos viejos
+  // sin lista usan el interruptor del que se fue antes.
   function participantes(gasto, personas, opcional) {
+    if (Array.isArray(gasto.participantes)) {
+      const ids = personas.map((p) => p.id).filter((id) => gasto.participantes.includes(id));
+      if (ids.length) return ids;
+    }
     return personas
       .map((p) => p.id)
       .filter((id) => id !== opcional || gasto.incluye_opcional);

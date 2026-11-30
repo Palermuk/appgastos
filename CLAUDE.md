@@ -26,6 +26,11 @@ muestra cuánto pagó cada uno por moneda. El cálculo sigue en `src/calculo.js`
 `pintarSaldos` (en `src/app.js`) para reactivarlo después. El interruptor de
 Martín se sigue cargando para tener el dato cuando vuelva la división.
 
+Desde el 29-nov-2026 (tarde) el interruptor de Martín se reemplazó por una
+lista de los seis, todos tildados por defecto: cada gasto guarda en
+`participantes` entre quiénes se comparte. `incluye_opcional` se sigue
+escribiendo por compatibilidad. Hay gastos reales cargados: no borrar datos.
+
 ## Qué tiene que hacer (primera idea, a confirmar)
 
 - Crear un viaje y sumar a los amigos que participan.

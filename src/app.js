@@ -1,6 +1,6 @@
 (function () {
   const { personas, opcional, supabaseUrl, supabaseKey } = window.CONFIG;
-  const { MONEDAS, DECIMALES, parsearMonto, saldos, pagos } = window.Calculo;
+  const { MONEDAS, DECIMALES, parsearMonto, participantes, saldos, pagos } = window.Calculo;
   const $ = (id) => document.getElementById(id);
   const nombre = (id) => (personas.find((p) => p.id === id) || { nombre: id }).nombre;
   const pila = (id) => nombre(id).split(" ")[0];
@@ -187,6 +187,15 @@
     return new Date(a, m - 1, d).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
   }
 
+  function entreQuienes(g) {
+    const ids = participantes(g, personas, opcional);
+    if (ids.length === personas.length) return "Entre todos";
+    if (ids.length === 1) return `Solo ${corto(ids[0])}`;
+    const fuera = personas.map((p) => p.id).filter((id) => !ids.includes(id));
+    if (fuera.length <= 2) return `Todos menos ${fuera.map(corto).join(" y ")}`;
+    return `Entre ${ids.length}: ${ids.map(corto).join(", ")}`;
+  }
+
   function pintarGastos() {
     const v = $("vista-gastos");
     if (!gastos.length) {
@@ -212,7 +221,7 @@
           <span class="desc">${esc(g.descripcion)}</span><br>
           <span class="meta">Pagó ${esc(corto(g.pagador))}</span>
           ${g.comentario ? `<br><span class="meta">${esc(g.comentario)}</span>` : ""}
-          ${g.incluye_opcional ? `<br><span class="chip">Con ${esc(pila(opcional))}</span>` : ""}
+          <br><span class="meta">${esc(entreQuienes(g))}</span>
         </span>
         <span class="monto">${plata(g.monto, g.moneda)}</span>
       </button>`;
@@ -344,15 +353,22 @@
 
   // ---------- Formulario ----------
   $("f-pagador").innerHTML = personas.map((p) => `<option value="${p.id}">${esc(p.nombre)}</option>`).join("");
-  $("f-opcional-texto").textContent = `En esta parte del viaje incluimos a ${pila(opcional)}`;
+  $("f-quienes").innerHTML = personas
+    .map((p) => `<label class="tilde"><input type="checkbox" value="${p.id}"><span class="caja"></span><span>${esc(p.nombre)}</span></label>`)
+    .join("");
+  const tildes = () => [...document.querySelectorAll("#f-quienes input")];
+  const tildados = () => tildes().filter((c) => c.checked).map((c) => c.value);
   const monedaElegida = () => document.querySelector('input[name="moneda"]:checked')?.value;
 
   function refrescarForm() {
     const n = parsearMonto($("f-monto").value);
     const m = monedaElegida();
     $("f-monto-vista").textContent = n > 0 && m ? `Se guarda como ${plata(n, m)}` : "";
+    const c = tildados().length;
+    $("f-reparto").textContent =
+      c === personas.length ? "Entre los 6." : c === 0 ? "Tildá al menos a uno." : `Entre ${c}.`;
   }
-  ["f-monto", "f-opcional", "f-pagador", "f-moneda"].forEach((id) => {
+  ["f-monto", "f-quienes", "f-pagador", "f-moneda"].forEach((id) => {
     $(id).addEventListener("input", refrescarForm);
     $(id).addEventListener("change", refrescarForm);
   });
@@ -366,7 +382,8 @@
     document.querySelectorAll('input[name="moneda"]').forEach((r) => (r.checked = r.value === mon));
     $("f-pagador").value = g?.pagador || yo;
     $("f-fecha").value = g?.fecha || hoy();
-    $("f-opcional").checked = Boolean(g?.incluye_opcional);
+    const marcados = g ? participantes(g, personas, opcional) : personas.map((p) => p.id);
+    tildes().forEach((c) => (c.checked = marcados.includes(c.value)));
     $("f-coment").value = g?.comentario || "";
     $("f-borrar").hidden = !g;
     $("form-error").textContent = "";
@@ -391,6 +408,8 @@
       ? "Elegí la moneda."
       : !fecha
       ? "Falta la fecha."
+      : !tildados().length
+      ? "Tildá al menos a una persona para compartir el gasto."
       : "";
     $("form-error").textContent = err;
     if (err) return;
@@ -401,7 +420,8 @@
       moneda,
       fecha,
       pagador: $("f-pagador").value,
-      incluye_opcional: $("f-opcional").checked,
+      participantes: tildados(),
+      incluye_opcional: tildados().includes(opcional),
       comentario: $("f-coment").value.trim(),
       creado_por: editando?.creado_por || yo,
       creado_en: editando?.creado_en || new Date().toISOString(),

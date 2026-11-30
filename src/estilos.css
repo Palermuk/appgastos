@@ -175,3 +175,15 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .btn-sec:active { background: var(--borde); }
 .btn-peligro { background: none; color: var(--en-contra); padding-left: 6px; padding-right: 6px; font-weight: 400; }
 .btn-peligro:active { opacity: 0.5; }
+
+/* Entre quiénes se comparte: lista tildable */
+.quienes { border: 0; padding: 0; margin: 16px 0 0; }
+.quienes legend { font-size: 0.82rem; font-weight: 500; color: var(--suave); padding: 0; margin-bottom: 6px; }
+#f-quienes { background: var(--relleno); border-radius: 12px; padding: 0 14px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.tilde { display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 0; font-size: 0.95rem; font-weight: 400; color: var(--texto); cursor: pointer; min-height: 46px; }
+.tilde input { position: absolute; opacity: 0; }
+.caja { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #c7c7cc; background: var(--tarjeta); display: grid; place-items: center; transition: background 0.12s, border-color 0.12s; }
+.tilde input:checked + .caja { background: var(--acento); border-color: var(--acento); }
+.tilde input:checked + .caja::after { content: ""; width: 10px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.tilde input:focus-visible + .caja { outline: 2px solid var(--acento); outline-offset: 2px; }
+.tilde input:not(:checked) ~ span:last-child { color: var(--suave); }
