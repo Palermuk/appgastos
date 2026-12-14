@@ -187,3 +187,8 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .tilde input:checked + .caja::after { content: ""; width: 10px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
 .tilde input:focus-visible + .caja { outline: 2px solid var(--acento); outline-offset: 2px; }
 .tilde input:not(:checked) ~ span:last-child { color: var(--suave); }
+
+.lista .meta { font-size: 0.8rem; color: var(--suave); }
+.lista li > span:first-child { flex: 1; min-width: 0; }
+.lista li.persona { flex-wrap: wrap; row-gap: 2px; }
+.lista li.persona .meta { flex-basis: 100%; }

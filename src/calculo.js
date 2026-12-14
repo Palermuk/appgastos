@@ -37,9 +37,10 @@
       .filter((id) => id !== opcional || gasto.incluye_opcional);
   }
 
-  // Devuelve { moneda: { idPersona: saldo } }. Saldo positivo = le deben.
+  // Devuelve { moneda: { idPersona: { pago, toca } } }: cuánto puso cada uno y
+  // cuánto le corresponde de los gastos en los que participa.
   // Si destino viene, convierte todo a esa moneda con tasas { ARS, CLP } por 1 USD.
-  function saldos(gastos, personas, opcional, destino, tasas) {
+  function aportes(gastos, personas, opcional, destino, tasas) {
     const out = {};
     const t = Object.assign({ USD: 1 }, tasas || {});
     for (const g of gastos) {
@@ -50,11 +51,21 @@
         moneda = destino;
       }
       if (!Number.isFinite(monto)) continue;
-      const s = (out[moneda] = out[moneda] || Object.fromEntries(personas.map((p) => [p.id, 0])));
+      const a = (out[moneda] =
+        out[moneda] || Object.fromEntries(personas.map((p) => [p.id, { pago: 0, toca: 0 }])));
+      if (!a[g.pagador]) continue;
       const parts = participantes(g, personas, opcional);
-      if (s[g.pagador] === undefined) continue;
-      s[g.pagador] += monto;
-      for (const id of parts) s[id] -= monto / parts.length;
+      a[g.pagador].pago += monto;
+      for (const id of parts) a[id].toca += monto / parts.length;
+    }
+    return out;
+  }
+
+  // Devuelve { moneda: { idPersona: saldo } }. Saldo positivo = le deben.
+  function saldos(gastos, personas, opcional, destino, tasas) {
+    const out = {};
+    for (const [m, a] of Object.entries(aportes(gastos, personas, opcional, destino, tasas))) {
+      out[m] = Object.fromEntries(Object.entries(a).map(([id, x]) => [id, x.pago - x.toca]));
     }
     return out;
   }
@@ -84,7 +95,7 @@
     return out;
   }
 
-  const api = { MONEDAS, DECIMALES, parsearMonto, participantes, saldos, pagos };
+  const api = { MONEDAS, DECIMALES, parsearMonto, participantes, aportes, saldos, pagos };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.Calculo = api;
 })(typeof window !== "undefined" ? window : globalThis);

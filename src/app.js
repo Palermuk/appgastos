@@ -1,6 +1,6 @@
 (function () {
   const { personas, opcional, supabaseUrl, supabaseKey } = window.CONFIG;
-  const { MONEDAS, DECIMALES, parsearMonto, participantes, saldos, pagos } = window.Calculo;
+  const { MONEDAS, DECIMALES, parsearMonto, participantes, aportes, saldos, pagos } = window.Calculo;
   const $ = (id) => document.getElementById(id);
   const nombre = (id) => (personas.find((p) => p.id === id) || { nombre: id }).nombre;
   const pila = (id) => nombre(id).split(" ")[0];
@@ -179,7 +179,7 @@
     $("vista-gastos").hidden = tab !== "gastos";
     $("vista-saldos").hidden = tab !== "saldos";
     if (tab === "gastos") pintarGastos();
-    else pintarTotales();
+    else pintarSaldos();
   }
 
   function fechaLarga(iso) {
@@ -233,35 +233,6 @@
     if (b) abrirForm(gastos.find((g) => g.id === b.dataset.id));
   });
 
-  // Por ahora solo cuánto puso cada uno. La división (pintarSaldos, más abajo)
-  // queda escrita pero apagada hasta que se pida.
-  function pintarTotales() {
-    const v = $("vista-saldos");
-    if (!gastos.length) {
-      v.innerHTML = `<p class="vacio-msg">Cuando haya gastos, acá aparece cuánto gastó cada uno.</p>`;
-      return;
-    }
-    let html = "";
-    for (const m of MONEDAS.filter((x) => gastos.some((g) => g.moneda === x))) {
-      const deMoneda = gastos.filter((g) => g.moneda === m);
-      const por = {};
-      deMoneda.forEach((g) => (por[g.pagador] = (por[g.pagador] || 0) + Number(g.monto)));
-      const total = deMoneda.reduce((a, g) => a + Number(g.monto), 0);
-      html += `<div class="tarjeta">
-        <h3>Gastos en ${m}</h3>
-        <ul class="lista">${personas
-          .map(
-            (p) => `<li class="${p.id === yo ? "yo" : ""}"><span>${esc(p.nombre)}</span>
-              <span class="num ${por[p.id] ? "" : "suave"}">${plata(por[p.id] || 0, m)}</span></li>`
-          )
-          .join("")}
-          <li><span><b>Total</b></span><span class="num"><b>${plata(total, m)}</b></span></li>
-        </ul>
-      </div>`;
-    }
-    v.innerHTML = html;
-  }
-
   function pintarSaldos() {
     const v = $("vista-saldos");
     const usadas = MONEDAS.filter((m) => gastos.some((g) => g.moneda === m));
@@ -279,10 +250,10 @@
       ${
         verEn
           ? `<div class="tasas">
-              <label>1 USD en ARS<input id="tasa-ARS" type="text" inputmode="decimal" value="${esc(tasas.ARS ?? "")}" placeholder="Ej: 1.450"></label>
-              <label>1 USD en CLP<input id="tasa-CLP" type="text" inputmode="decimal" value="${esc(tasas.CLP ?? "")}" placeholder="Ej: 950"></label>
+              <label>1 USD en ARS<input id="tasa-ARS" type="text" inputmode="decimal" value="${esc(String(tasas.ARS ?? "").replace(".", ","))}" placeholder="Ej: 1.615"></label>
+              <label>1 USD en CLP<input id="tasa-CLP" type="text" inputmode="decimal" value="${esc(String(tasas.CLP ?? "").replace(".", ","))}" placeholder="Ej: 1.028"></label>
             </div>
-            <p class="suave chico">El tipo de cambio lo ponen ustedes y es el mismo para todos.</p>`
+            <p class="suave chico">Viene cargado el promedio del 21 al 28 de noviembre: dólar oficial vendedor en Argentina y dólar observado en Chile. Si lo cambian, cambia para todos.</p>`
           : ""
       }
     </div>`;
@@ -293,6 +264,7 @@
       html += `<p class="aviso">Falta el tipo de cambio de ${faltan.join(" y ")} para convertir.</p>`;
     } else {
       const porMoneda = saldos(gastos, personas, opcional, verEn || null, tasas);
+      const detalle = aportes(gastos, personas, opcional, verEn || null, tasas);
       for (const m of MONEDAS.filter((x) => porMoneda[x])) {
         const s = porMoneda[m];
         const lista = pagos(s, m);
@@ -310,17 +282,22 @@
                   .join("")
               : `<li><span class="suave">Están a mano.</span></li>`
           }</ul>
-          <div class="sub">Saldo de cada uno</div>
+          <div class="sub">Cuánto puso y cuánto le toca a cada uno</div>
           <ul class="lista">${personas
             .map((p) => {
               const val = s[p.id];
               const cero = Math.abs(val) < Math.pow(10, -DECIMALES[m]) / 2;
-              return `<li><span>${esc(p.nombre)}</span>
+              const d = detalle[m][p.id];
+              return `<li class="persona ${p.id === yo ? "yo" : ""}"><span>${esc(p.nombre)}</span>
                 <span class="num ${cero ? "" : val > 0 ? "favor" : "contra"}">${
                 cero ? "a mano" : (val > 0 ? "le deben " : "debe ") + plata(Math.abs(val), m)
-              }</span></li>`;
+              }</span><span class="meta">Puso ${plata(d.pago, m)} · le toca ${plata(d.toca, m)}</span></li>`;
             })
-            .join("")}</ul>
+            .join("")}
+            <li><span><b>Total</b></span><span class="num"><b>${plata(
+              personas.reduce((a, p) => a + detalle[m][p.id].pago, 0),
+              m
+            )}</b></span></li></ul>
         </div>`;
       }
     }

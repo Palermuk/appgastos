@@ -31,6 +31,12 @@ lista de los seis, todos tildados por defecto: cada gasto guarda en
 `participantes` entre quiénes se comparte. `incluye_opcional` se sigue
 escribiendo por compatibilidad. Hay gastos reales cargados: no borrar datos.
 
+Desde el 14-dic-2026 la división está activa de nuevo: la pestaña Cuentas
+muestra por moneda quién le paga a quién y cuánto puso y le toca a cada uno,
+con opción de convertir todo a una moneda. El tipo de cambio está en la tabla
+`ajustes` (1 USD = 1615 ARS, dólar oficial vendedor; 1028,38 CLP, dólar
+observado; promedios del 21 al 28-nov-2026) y se edita desde la app.
+
 ## Qué tiene que hacer (primera idea, a confirmar)
 
 - Crear un viaje y sumar a los amigos que participan.

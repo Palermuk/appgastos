@@ -89,3 +89,15 @@ test("la lista de participantes del gasto manda sobre el interruptor", () => {
   assert.equal(s.andres, -30);
   assert.equal(s.javier, 0);
 });
+
+test("aportes separa lo que puso de lo que le toca", () => {
+  const { aportes } = createRequire(import.meta.url)("../src/calculo.js");
+  const a = aportes(
+    [{ ...g("julian", 90), participantes: ["julian", "martin", "andres"] }, { ...g("andres", 30), participantes: ["andres"] }],
+    P,
+    "martin"
+  ).USD;
+  assert.deepEqual(a.julian, { pago: 90, toca: 30 });
+  assert.deepEqual(a.andres, { pago: 30, toca: 60 });
+  assert.deepEqual(a.javier, { pago: 0, toca: 0 });
+});
